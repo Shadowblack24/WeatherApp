@@ -17,6 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.weatherapp.domain.model.DailyForecast
 import com.example.weatherapp.domain.model.weatherDescriptionForCode
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -54,7 +57,16 @@ fun DailyForecastSection(
                             )
                             Spacer(modifier = Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(forecast.date, style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = weekdayFor(forecast.date),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = forecast.date,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                                 Text(
                                     weatherDescriptionForCode(forecast.weatherCode),
                                     style = MaterialTheme.typography.bodyMedium,
@@ -85,3 +97,9 @@ private fun weatherIconForCode(code: Int): String = when (code) {
     95, 96, 99 -> "⛈️"
     else -> "🌡️"
 }
+
+private fun weekdayFor(date: String): String = runCatching {
+    LocalDate.parse(date)
+        .format(DateTimeFormatter.ofPattern("EEEE", Locale.forLanguageTag("ru")))
+        .replaceFirstChar { it.titlecase(Locale.forLanguageTag("ru")) }
+}.getOrElse { date }

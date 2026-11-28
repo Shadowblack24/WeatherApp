@@ -79,6 +79,7 @@ class WeatherUiTest {
         }
 
         composeRule.onNodeWithText("Прогноз на 5 дней").assertIsDisplayed()
+        composeRule.onNodeWithText("Суббота").assertIsDisplayed()
         composeRule.onNodeWithText("2026-11-28").assertIsDisplayed()
         composeRule.onAllNodesWithText("5° / 15°").assertCountEquals(5)
     }
