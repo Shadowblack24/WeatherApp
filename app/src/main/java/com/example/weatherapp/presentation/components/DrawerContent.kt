@@ -60,5 +60,11 @@ fun DrawerContent(
                 onItemClick(Screen.Favorites.route)
             }
         )
+
+        NavigationDrawerItem(
+            label = { Text("Настройки") },
+            selected = false,
+            onClick = { onItemClick(Screen.Settings.route) }
+        )
     }
 }

@@ -30,6 +30,7 @@ import com.example.weatherapp.presentation.screens.favorites.FavoritesScreen
 import com.example.weatherapp.presentation.screens.home.HomeScreen
 import com.example.weatherapp.presentation.screens.search.SearchScreen
 import com.example.weatherapp.presentation.screens.details.DetailedWeatherScreen
+import com.example.weatherapp.presentation.screens.settings.SettingsScreen
 import com.example.weatherapp.ui.theme.WeatherAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -170,6 +171,10 @@ class MainActivity : ComponentActivity() {
                                     selectedCityName?.let { cityName ->
                                         DetailedWeatherScreen(cityName = cityName)
                                     }
+                                }
+
+                                composable(Screen.Settings.route) {
+                                    SettingsScreen()
                                 }
                             }
                         }
