@@ -8,8 +8,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import com.example.weatherapp.domain.model.HourlyForecast
+import com.example.weatherapp.domain.model.DailyForecast
 import com.example.weatherapp.domain.model.WeatherInfo
 import com.example.weatherapp.presentation.components.HourlyForecastSection
+import com.example.weatherapp.presentation.components.DailyForecastSection
 import com.example.weatherapp.presentation.components.WeatherSummaryCard
 import com.example.weatherapp.ui.theme.WeatherAppTheme
 import org.junit.Rule
@@ -60,5 +62,22 @@ class WeatherUiTest {
         composeRule.onNodeWithTag("hourly_forecast_list").performTouchInput { swipeLeft() }
         composeRule.onNodeWithText("23:00").assertIsDisplayed()
         composeRule.onNodeWithText("+17°", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun dailyForecastDisplaysFiveDaySection() {
+        composeRule.setContent {
+            WeatherAppTheme {
+                DailyForecastSection(
+                    (0..4).map { day ->
+                        DailyForecast("2026-11-${28 + day}", 5.0, 15.0, 0)
+                    }
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Прогноз на 5 дней").assertIsDisplayed()
+        composeRule.onNodeWithText("2026-11-28").assertIsDisplayed()
+        composeRule.onNodeWithText("5° / 15°").assertIsDisplayed()
     }
 }
