@@ -41,7 +41,6 @@ fun HomeScreen(
     selectedCityName: String?,
     isSelectedCityFavorite: Boolean,
     onOpenSearchClick: () -> Unit,
-    onOpenDetailsClick: () -> Unit = {},
     onRequestLocation: (HomeViewModel) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -180,12 +179,6 @@ fun HomeScreen(
                     onSaveCity = viewModel::saveCity,
                     modifier = Modifier.fillMaxWidth()
                 )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Button(onClick = onOpenDetailsClick) {
-                    Text("Подробный прогноз")
-                }
 
                 uiState.precipitationAlert?.let { alert ->
                     Spacer(modifier = Modifier.height(16.dp))

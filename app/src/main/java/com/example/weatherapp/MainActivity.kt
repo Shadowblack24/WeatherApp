@@ -186,11 +186,6 @@ class MainActivity : ComponentActivity() {
                                         onOpenSearchClick = {
                                             navController.navigate(Screen.Search.route)
                                         },
-                                        onOpenDetailsClick = {
-                                            if (!selectedCityName.isNullOrBlank()) {
-                                                navController.navigate(Screen.Details.route)
-                                            }
-                                        },
                                         onRequestLocation = requestLocation
                                     )
                                 }
