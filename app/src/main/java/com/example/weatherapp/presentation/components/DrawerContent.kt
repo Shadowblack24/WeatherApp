@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.weatherapp.presentation.navigation.Screen
 
 @Composable
@@ -18,9 +19,10 @@ fun DrawerContent(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "Weather App",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(16.dp)
+            text = "Погода+",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)
         )
 
         HorizontalDivider()
@@ -34,7 +36,9 @@ fun DrawerContent(
 
             onClick = {
                 onItemClick(Screen.Home.route)
-            }
+            },
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
 
         NavigationDrawerItem(
@@ -46,7 +50,9 @@ fun DrawerContent(
 
             onClick = {
                 onItemClick(Screen.Search.route)
-            }
+            },
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
 
         NavigationDrawerItem(
@@ -58,13 +64,17 @@ fun DrawerContent(
 
             onClick = {
                 onItemClick(Screen.Favorites.route)
-            }
+            },
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
 
         NavigationDrawerItem(
             label = { Text("Настройки") },
             selected = false,
-            onClick = { onItemClick(Screen.Settings.route) }
+            onClick = { onItemClick(Screen.Settings.route) },
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
     }
 }

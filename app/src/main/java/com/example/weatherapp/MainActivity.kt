@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +41,7 @@ import com.example.weatherapp.presentation.screens.search.SearchScreen
 import com.example.weatherapp.presentation.screens.details.DetailedWeatherScreen
 import com.example.weatherapp.presentation.screens.settings.SettingsScreen
 import com.example.weatherapp.ui.theme.WeatherAppTheme
+import com.example.weatherapp.ui.theme.WeatherCloud
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -127,8 +130,12 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         topBar = {
                             TopAppBar(
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = WeatherCloud,
+                                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                                ),
                                 title = {
-                                    Text("Погода+")
+                                    Text("Погода+", style = MaterialTheme.typography.titleLarge)
                                 },
                                 navigationIcon = {
                                     TextButton(

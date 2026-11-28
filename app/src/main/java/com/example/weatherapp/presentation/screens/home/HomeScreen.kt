@@ -3,6 +3,7 @@ package com.example.weatherapp.presentation.screens.home
 import android.content.res.Configuration
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -25,12 +26,15 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatherapp.presentation.components.HourlyForecastSection
 import com.example.weatherapp.presentation.components.DailyForecastSection
 import com.example.weatherapp.presentation.components.WeatherSummaryCard
+import com.example.weatherapp.ui.theme.WeatherCloud
+import com.example.weatherapp.ui.theme.WeatherSky
 
 @Composable
 fun HomeScreen(
@@ -79,6 +83,7 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .background(Brush.verticalGradient(listOf(WeatherSky, WeatherCloud)))
             .padding(24.dp),
 
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -104,7 +109,21 @@ fun HomeScreen(
         if (selectedCityName.isNullOrBlank()) {
 
             Text(
+                text = "☀️",
+                style = MaterialTheme.typography.displaySmall
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
                 text = "Город не выбран"
+            )
+
+            Text(
+                text = "Найдите город, чтобы увидеть актуальный прогноз",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp)
             )
 
             Spacer(
