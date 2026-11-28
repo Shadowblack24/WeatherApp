@@ -4,16 +4,22 @@ import com.example.weatherapp.data.remote.GeocodingApi
 import com.example.weatherapp.data.remote.DailyWeatherDto
 import com.example.weatherapp.data.remote.HourlyWeatherDto
 import com.example.weatherapp.data.remote.WeatherApi
+import com.example.weatherapp.data.local.WeatherCacheDao
+import com.example.weatherapp.data.local.WeatherCacheEntity
 import com.example.weatherapp.domain.model.DailyForecast
 import com.example.weatherapp.domain.model.HourlyForecast
 import com.example.weatherapp.domain.model.WeatherInfo
 import com.example.weatherapp.domain.repository.WeatherRepository
+import com.google.gson.Gson
 import javax.inject.Inject
 
 class WeatherRepositoryImpl @Inject constructor(
     private val weatherApi: WeatherApi,
-    private val geocodingApi: GeocodingApi
+    private val geocodingApi: GeocodingApi,
+    private val weatherCacheDao: WeatherCacheDao
 ) : WeatherRepository {
+
+    private val gson = Gson()
 
     override suspend fun getWeather(
         cityName: String
@@ -53,14 +59,33 @@ class WeatherRepositoryImpl @Inject constructor(
                 hourlyForecast = hourlyForecast,
                 dailyForecast = dailyForecast,
                 pressure = weatherResponse.current.pressure,
-                weatherCode = weatherResponse.current.weatherCode
+                weatherCode = weatherResponse.current.weatherCode,
+                lastUpdatedAt = System.currentTimeMillis(),
+                isFromCache = false
+            )
+
+            weatherCacheDao.save(
+                WeatherCacheEntity(
+                    cityName = cityName,
+                    payloadJson = gson.toJson(weatherInfo),
+                    updatedAt = weatherInfo.lastUpdatedAt ?: System.currentTimeMillis()
+                )
             )
 
             Result.success(weatherInfo)
 
         } catch (exception: Exception) {
-
-            Result.failure(exception)
+            val cached = weatherCacheDao.get(cityName)
+            if (cached == null) {
+                Result.failure(exception)
+            } else {
+                Result.success(
+                    gson.fromJson(cached.payloadJson, WeatherInfo::class.java).copy(
+                        lastUpdatedAt = cached.updatedAt,
+                        isFromCache = true
+                    )
+                )
+            }
         }
     }
 

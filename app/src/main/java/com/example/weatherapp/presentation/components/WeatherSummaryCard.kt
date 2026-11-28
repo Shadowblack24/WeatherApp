@@ -53,6 +53,12 @@ fun WeatherSummaryCard(
             weather.pressure?.let { pressure ->
                 Text(text = "Давление: ${pressure.toInt()} гПа")
             }
+            if (weather.isFromCache) {
+                Text(
+                    text = "Данные из кэша • обновлено: ${weather.lastUpdatedAt ?: "неизвестно"}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
             Spacer(modifier = Modifier.height(24.dp))
             if (isFavorite) {
                 Text(

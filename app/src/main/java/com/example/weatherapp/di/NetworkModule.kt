@@ -2,8 +2,11 @@ package com.example.weatherapp.di
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.weatherapp.data.local.FavoriteCityDao
 import com.example.weatherapp.data.local.WeatherDatabase
+import com.example.weatherapp.data.local.WeatherCacheDao
 import com.example.weatherapp.data.remote.GeocodingApi
 import com.example.weatherapp.data.remote.WeatherApi
 import com.example.weatherapp.data.repository.FavoriteRepositoryImpl
@@ -67,11 +70,13 @@ object NetworkModule {
     @Singleton
     fun provideWeatherRepository(
         weatherApi: WeatherApi,
-        geocodingApi: GeocodingApi
+        geocodingApi: GeocodingApi,
+        weatherCacheDao: WeatherCacheDao
     ): WeatherRepository {
         return WeatherRepositoryImpl(
             weatherApi = weatherApi,
-            geocodingApi = geocodingApi
+            geocodingApi = geocodingApi,
+            weatherCacheDao = weatherCacheDao
         )
     }
 
@@ -84,7 +89,7 @@ object NetworkModule {
             context,
             WeatherDatabase::class.java,
             "weather_database"
-        ).build()
+        ).addMigrations(WEATHER_DB_MIGRATION_1_2).build()
     }
 
     @Provides
@@ -97,9 +102,28 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun provideWeatherCacheDao(
+        database: WeatherDatabase
+    ): WeatherCacheDao {
+        return database.weatherCacheDao()
+    }
+
+    @Provides
+    @Singleton
     fun provideFavoriteRepository(
         dao: FavoriteCityDao
     ): FavoriteRepository {
         return FavoriteRepositoryImpl(dao)
+    }
+
+}
+
+private val WEATHER_DB_MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL(
+            "CREATE TABLE IF NOT EXISTS weather_cache " +
+                "(cityName TEXT NOT NULL, payloadJson TEXT NOT NULL, " +
+                "updatedAt INTEGER NOT NULL, PRIMARY KEY(cityName))"
+        )
     }
 }
