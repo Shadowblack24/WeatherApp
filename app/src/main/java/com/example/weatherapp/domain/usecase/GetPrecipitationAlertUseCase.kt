@@ -12,16 +12,23 @@ class GetPrecipitationAlertUseCase @Inject constructor(
     private val threshold: Int = DEFAULT_THRESHOLD
 ) {
     operator fun invoke(forecast: List<HourlyForecast>): PrecipitationAlert? {
-        return forecast
+        val firstQualifyingHour = forecast
             .asSequence()
             .take(MAX_FORECAST_HOURS)
-            .firstOrNull { it.precipitationProbability >= threshold }
-            ?.let { matchingHour ->
-                PrecipitationAlert(
-                    time = matchingHour.time,
-                    probability = matchingHour.precipitationProbability
-                )
-            }
+            .firstOrNull(::meetsThreshold)
+
+        return firstQualifyingHour?.toAlert()
+    }
+
+    private fun meetsThreshold(forecast: HourlyForecast): Boolean {
+        return forecast.precipitationProbability >= threshold
+    }
+
+    private fun HourlyForecast.toAlert(): PrecipitationAlert {
+        return PrecipitationAlert(
+            time = time,
+            probability = precipitationProbability
+        )
     }
 
     private companion object {
