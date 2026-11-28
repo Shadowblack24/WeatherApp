@@ -36,4 +36,4 @@ WeatherApp («Погода+») на Kotlin и Jetpack Compose. Архитект�
 
 На Windows в этой среде использовался JDK `C:/Users/Max/.jdks/ms-21.0.13.0.2` и эмулятор `Medium_Phone_API_37.0`.
 
-Фактические результаты приведены в `test-results.md`, описание TDD — в `tdd-process.md`.
+Фактические результаты приведены в `test-results.md`, описание TDD — в `tdd-process.md`. Видимая история работы с Hermes Agent зафиксирована в [`agent-chat-log.md`](agent-chat-log.md).
