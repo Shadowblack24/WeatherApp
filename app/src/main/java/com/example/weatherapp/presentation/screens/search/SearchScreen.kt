@@ -7,11 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -24,11 +25,15 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.weatherapp.presentation.components.WeatherSummaryCard
+import com.example.weatherapp.ui.theme.WeatherCloud
+import com.example.weatherapp.ui.theme.WeatherSky
 
 @Composable
 fun SearchScreen(
@@ -62,6 +67,7 @@ fun SearchScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(WeatherSky, WeatherCloud)))
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
@@ -86,7 +92,9 @@ fun SearchScreen(
             label = {
                 Text("Введите город")
             },
+            leadingIcon = { Text("⌕", style = MaterialTheme.typography.headlineSmall) },
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 imeAction = ImeAction.Search
@@ -104,9 +112,13 @@ fun SearchScreen(
             onClick = {
                 hideKeyboardAndSearch()
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary
+            )
         ) {
-            Text("Найти погоду")
+            Text("⌕  Найти погоду")
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -126,59 +138,25 @@ fun SearchScreen(
             uiState.weatherInfo != null -> {
                 val weather = uiState.weatherInfo
 
-                Card(
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = 8.dp
-                    ),
+                WeatherSummaryCard(
+                    weather = weather,
+                    isFavorite = false,
+                    onSaveCity = viewModel::saveCity,
                     modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(
+                    onClick = {
+                        keyboardController?.hide()
+                        focusManager.clearFocus()
+                        onCitySelected(weather.cityName)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = weather.cityName,
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text(
-                            text = "${weather.temperature} °C",
-                            style = MaterialTheme.typography.displaySmall
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text("Влажность: ${weather.humidity}%")
-                        Text("Ветер: ${weather.windSpeed} км/ч")
-
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        Button(
-                            onClick = {
-                                keyboardController?.hide()
-                                focusManager.clearFocus()
-                                onCitySelected(weather.cityName)
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Показать на главной")
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Button(
-                            onClick = {
-                                keyboardController?.hide()
-                                focusManager.clearFocus()
-                                viewModel.saveCity()
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Добавить в избранное")
-                        }
-                    }
+                    Text("Открыть на главном экране")
                 }
             }
         }

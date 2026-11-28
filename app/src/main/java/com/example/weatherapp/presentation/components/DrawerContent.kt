@@ -28,6 +28,7 @@ fun DrawerContent(
         HorizontalDivider()
 
         NavigationDrawerItem(
+            icon = { Text("⌂", style = MaterialTheme.typography.titleLarge) },
             label = {
                 Text("Главная")
             },
@@ -42,6 +43,7 @@ fun DrawerContent(
         )
 
         NavigationDrawerItem(
+            icon = { Text("⌕", style = MaterialTheme.typography.titleLarge) },
             label = {
                 Text("Поиск")
             },
@@ -56,6 +58,7 @@ fun DrawerContent(
         )
 
         NavigationDrawerItem(
+            icon = { Text("★", style = MaterialTheme.typography.titleLarge) },
             label = {
                 Text("Избранное")
             },
@@ -70,6 +73,7 @@ fun DrawerContent(
         )
 
         NavigationDrawerItem(
+            icon = { Text("⚙", style = MaterialTheme.typography.titleLarge) },
             label = { Text("Настройки") },
             selected = false,
             onClick = { onItemClick(Screen.Settings.route) },
