@@ -7,9 +7,9 @@
 | `./gradlew testDebugUnitTest assembleDebug --no-daemon` | PASS после добавления daily и cache |
 | `./gradlew compileDebugAndroidTestKotlin --no-daemon` | PASS |
 | `./gradlew testDebugUnitTest assembleDebug compileDebugAndroidTestKotlin --no-daemon` | PASS, последний запуск после геолокации |
-| `./gradlew connectedDebugAndroidTest` | Не запускался после coursework; предыдущий запуск на `lab-tdd` проходил 3/3 |
+| `./gradlew connectedDebugAndroidTest` | PASS, 4/4 на `Medium_Phone(AVD) - 17` |
 
-JVM-проверки включают существующие 5 unit-тестов, 3 интеграционных теста и дополнительные проверки mapping дневного прогноза и offline cache fallback. В текущем исходном тестовом наборе Android UI-тестов 3 метода: два обязательных сценария лабораторной и проверка пятидневного блока.
+JVM-проверки включают существующие 5 unit-тестов, 3 интеграционных теста и дополнительные проверки mapping дневного прогноза и offline cache fallback. Android UI-прогон после coursework выполнил 4 теста на эмуляторе; все прошли.
 
 ## Добавленные проверки
 
@@ -30,7 +30,6 @@ JVM-проверки включают существующие 5 unit-тесто
 
 ## Ограничения
 
-- Последний полный connected UI-прогон после coursework не выполнялся, поэтому этот факт не заявляется как подтверждённый.
 - В окружении не удалось загрузить `play-services-location:21.3.0` из Google Maven из-за TLS handshake; реализовано чтение последней координаты через платформенный `LocationManager`, а не Fused Provider.
 - Offline cache хранит сериализованную domain-модель JSON; формат следует проверять при будущих изменениях модели.
 - Для ручной проверки геолокации эмулятор должен иметь заданную координату.
