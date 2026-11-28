@@ -8,9 +8,12 @@ data class PrecipitationAlert(
     val probability: Int
 )
 
-class GetPrecipitationAlertUseCase @Inject constructor(
-    private val threshold: Int = DEFAULT_THRESHOLD
+class GetPrecipitationAlertUseCase constructor(
+    private val threshold: Int
 ) {
+    @Inject
+    constructor() : this(DEFAULT_THRESHOLD)
+
     operator fun invoke(forecast: List<HourlyForecast>): PrecipitationAlert? {
         val firstQualifyingHour = forecast
             .asSequence()

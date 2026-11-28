@@ -6,7 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.weatherapp.domain.model.WeatherInfo
 import com.example.weatherapp.domain.usecase.AddFavoriteCityUseCase
+import com.example.weatherapp.domain.usecase.GetPrecipitationAlertUseCase
 import com.example.weatherapp.domain.usecase.GetWeatherUseCase
+import com.example.weatherapp.domain.usecase.PrecipitationAlert
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -14,6 +16,7 @@ import javax.inject.Inject
 data class HomeUiState(
     val isLoading: Boolean = false,
     val weatherInfo: WeatherInfo? = null,
+    val precipitationAlert: PrecipitationAlert? = null,
     val errorMessage: String? = null,
     val message: String? = null
 )
@@ -21,7 +24,8 @@ data class HomeUiState(
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val getWeatherUseCase: GetWeatherUseCase,
-    private val addFavoriteCityUseCase: AddFavoriteCityUseCase
+    private val addFavoriteCityUseCase: AddFavoriteCityUseCase,
+    private val getPrecipitationAlertUseCase: GetPrecipitationAlertUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableLiveData(HomeUiState())
@@ -37,7 +41,10 @@ class HomeViewModel @Inject constructor(
                 onSuccess = { weather ->
                     HomeUiState(
                         isLoading = false,
-                        weatherInfo = weather
+                        weatherInfo = weather,
+                        precipitationAlert = getPrecipitationAlertUseCase(
+                            weather.hourlyForecast
+                        )
                     )
                 },
                 onFailure = {

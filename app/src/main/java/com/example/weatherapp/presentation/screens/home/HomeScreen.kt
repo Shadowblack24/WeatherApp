@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatherapp.presentation.components.HourlyForecastSection
+import com.example.weatherapp.presentation.components.WeatherSummaryCard
 
 @Composable
 fun HomeScreen(
@@ -143,70 +144,27 @@ fun HomeScreen(
 
                 val weather = uiState.weatherInfo
 
-                // Карточка текущей погоды
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
+                WeatherSummaryCard(
+                    weather = weather,
+                    isFavorite = isSelectedCityFavorite,
+                    onSaveCity = viewModel::saveCity,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = 8.dp
-                    )
-                ) {
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
-
-                        horizontalAlignment = Alignment.CenterHorizontally
+                uiState.precipitationAlert?.let { alert ->
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        )
                     ) {
-
                         Text(
-                            text = weather.cityName,
-                            style = MaterialTheme.typography.headlineMedium
+                            text = "Возможны осадки в ${alert.time.substringAfter("T").take(5)}. " +
+                                "Вероятность — ${alert.probability}%",
+                            modifier = Modifier.padding(16.dp),
+                            color = MaterialTheme.colorScheme.onErrorContainer
                         )
-
-                        Spacer(
-                            modifier = Modifier.height(16.dp)
-                        )
-
-                        Text(
-                            text = "${weather.temperature} °C",
-                            style = MaterialTheme.typography.displaySmall
-                        )
-
-                        Spacer(
-                            modifier = Modifier.height(16.dp)
-                        )
-
-                        Text(
-                            text = "Влажность: ${weather.humidity}%"
-                        )
-
-                        Text(
-                            text = "Ветер: ${weather.windSpeed} км/ч"
-                        )
-
-                        Spacer(
-                            modifier = Modifier.height(24.dp)
-                        )
-
-                        if (isSelectedCityFavorite) {
-
-                            Text(
-                                text = "Город уже в избранном",
-                                color = MaterialTheme.colorScheme.primary
-                            )
-
-                        } else {
-
-                            Button(
-                                onClick = {
-                                    viewModel.saveCity()
-                                }
-                            ) {
-                                Text("Добавить в избранное")
-                            }
-                        }
                     }
                 }
 
