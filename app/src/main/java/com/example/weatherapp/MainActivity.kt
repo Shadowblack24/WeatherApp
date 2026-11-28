@@ -1,8 +1,12 @@
 package com.example.weatherapp
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
@@ -19,6 +23,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -28,6 +34,7 @@ import com.example.weatherapp.presentation.components.DrawerContent
 import com.example.weatherapp.presentation.navigation.Screen
 import com.example.weatherapp.presentation.screens.favorites.FavoritesScreen
 import com.example.weatherapp.presentation.screens.home.HomeScreen
+import com.example.weatherapp.presentation.screens.home.HomeViewModel
 import com.example.weatherapp.presentation.screens.search.SearchScreen
 import com.example.weatherapp.presentation.screens.details.DetailedWeatherScreen
 import com.example.weatherapp.presentation.screens.settings.SettingsScreen
@@ -59,6 +66,45 @@ class MainActivity : ComponentActivity() {
 
                 val scope = rememberCoroutineScope()
                 val navController = rememberNavController()
+                var pendingLocationViewModel by remember { mutableStateOf<HomeViewModel?>(null) }
+                fun readLastLocation(viewModel: HomeViewModel) {
+                    val locationManager = getSystemService(LocationManager::class.java)
+                    val location = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                        ?: locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+                    if (location != null) {
+                        selectedCityName = "Моё местоположение"
+                        viewModel.loadWeatherByCoordinates(location.latitude, location.longitude)
+                    }
+                }
+                val locationPermissionLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestMultiplePermissions()
+                ) { permissions ->
+                    if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                        permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+                    ) {
+                        pendingLocationViewModel?.let(::readLastLocation)
+                    }
+                }
+                val requestLocation: (HomeViewModel) -> Unit = { viewModel ->
+                    pendingLocationViewModel = viewModel
+                    val hasPermission = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (hasPermission) {
+                        readLastLocation(viewModel)
+                    } else {
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    }
+                }
 
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route
@@ -137,7 +183,8 @@ class MainActivity : ComponentActivity() {
                                             if (!selectedCityName.isNullOrBlank()) {
                                                 navController.navigate(Screen.Details.route)
                                             }
-                                        }
+                                        },
+                                        onRequestLocation = requestLocation
                                     )
                                 }
 

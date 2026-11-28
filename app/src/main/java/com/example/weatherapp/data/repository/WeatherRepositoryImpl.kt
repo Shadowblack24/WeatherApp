@@ -89,6 +89,48 @@ class WeatherRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getWeatherByCoordinates(
+        latitude: Double,
+        longitude: Double,
+        displayName: String
+    ): Result<WeatherInfo> {
+        return try {
+            val weatherResponse = weatherApi.getCurrentWeather(latitude, longitude)
+            val weatherInfo = WeatherInfo(
+                cityName = displayName,
+                temperature = weatherResponse.current.temperature,
+                humidity = weatherResponse.current.humidity,
+                windSpeed = weatherResponse.current.windSpeed,
+                hourlyForecast = mapHourlyForecast(weatherResponse.hourly),
+                dailyForecast = mapDailyForecast(weatherResponse.daily),
+                pressure = weatherResponse.current.pressure,
+                weatherCode = weatherResponse.current.weatherCode,
+                lastUpdatedAt = System.currentTimeMillis(),
+                isFromCache = false
+            )
+            weatherCacheDao.save(
+                WeatherCacheEntity(
+                    cityName = displayName,
+                    payloadJson = gson.toJson(weatherInfo),
+                    updatedAt = weatherInfo.lastUpdatedAt ?: System.currentTimeMillis()
+                )
+            )
+            Result.success(weatherInfo)
+        } catch (exception: Exception) {
+            val cached = weatherCacheDao.get(displayName)
+            if (cached == null) {
+                Result.failure(exception)
+            } else {
+                Result.success(
+                    gson.fromJson(cached.payloadJson, WeatherInfo::class.java).copy(
+                        lastUpdatedAt = cached.updatedAt,
+                        isFromCache = true
+                    )
+                )
+            }
+        }
+    }
+
     /**
      * Преобразует почасовые данные API Open-Meteo
      * в список объектов HourlyForecast.

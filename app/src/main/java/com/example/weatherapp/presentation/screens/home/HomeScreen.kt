@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.livedata.observeAsState
@@ -37,6 +38,7 @@ fun HomeScreen(
     isSelectedCityFavorite: Boolean,
     onOpenSearchClick: () -> Unit,
     onOpenDetailsClick: () -> Unit = {},
+    onRequestLocation: (HomeViewModel) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
 
@@ -55,7 +57,10 @@ fun HomeScreen(
 
     LaunchedEffect(selectedCityName) {
 
-        if (!selectedCityName.isNullOrBlank()) {
+        if (!selectedCityName.isNullOrBlank() &&
+            !uiState.isLoading &&
+            uiState.weatherInfo?.cityName != selectedCityName
+        ) {
             viewModel.loadWeather(selectedCityName)
         }
     }
@@ -110,6 +115,10 @@ fun HomeScreen(
                 onClick = onOpenSearchClick
             ) {
                 Text("Выбрать город")
+            }
+
+            TextButton(onClick = { onRequestLocation(viewModel) }) {
+                Text("Погода по моему местоположению")
             }
 
             return@Column

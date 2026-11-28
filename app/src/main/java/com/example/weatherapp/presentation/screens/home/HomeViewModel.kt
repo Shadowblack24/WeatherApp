@@ -73,6 +73,22 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun loadWeatherByCoordinates(latitude: Double, longitude: Double) {
+        _uiState.value = HomeUiState(isLoading = true)
+        viewModelScope.launch {
+            val result = getWeatherUseCase.byCoordinates(latitude, longitude)
+            _uiState.value = result.fold(
+                onSuccess = { weather ->
+                    HomeUiState(
+                        weatherInfo = weather,
+                        precipitationAlert = getPrecipitationAlertUseCase(weather.hourlyForecast)
+                    )
+                },
+                onFailure = { HomeUiState(errorMessage = "Не удалось получить погоду по местоположению") }
+            )
+        }
+    }
+
     fun clearMessage() {
         _uiState.value = _uiState.value?.copy(
             message = null
