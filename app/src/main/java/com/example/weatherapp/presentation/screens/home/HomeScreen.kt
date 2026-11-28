@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatherapp.presentation.components.HourlyForecastSection
+import com.example.weatherapp.presentation.components.DailyForecastSection
 import com.example.weatherapp.presentation.components.WeatherSummaryCard
 
 @Composable
@@ -35,6 +36,7 @@ fun HomeScreen(
     selectedCityName: String?,
     isSelectedCityFavorite: Boolean,
     onOpenSearchClick: () -> Unit,
+    onOpenDetailsClick: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
 
@@ -151,6 +153,12 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(onClick = onOpenDetailsClick) {
+                    Text("Подробный прогноз")
+                }
+
                 uiState.precipitationAlert?.let { alert ->
                     Spacer(modifier = Modifier.height(16.dp))
                     Card(
@@ -175,6 +183,13 @@ fun HomeScreen(
                 // Новый блок почасового прогноза
                 HourlyForecastSection(
                     hourlyForecast = weather.hourlyForecast,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                DailyForecastSection(
+                    dailyForecast = weather.dailyForecast,
                     modifier = Modifier.fillMaxWidth()
                 )
 

@@ -1,8 +1,10 @@
 package com.example.weatherapp.data.repository
 
 import com.example.weatherapp.data.remote.GeocodingApi
+import com.example.weatherapp.data.remote.DailyWeatherDto
 import com.example.weatherapp.data.remote.HourlyWeatherDto
 import com.example.weatherapp.data.remote.WeatherApi
+import com.example.weatherapp.domain.model.DailyForecast
 import com.example.weatherapp.domain.model.HourlyForecast
 import com.example.weatherapp.domain.model.WeatherInfo
 import com.example.weatherapp.domain.repository.WeatherRepository
@@ -38,13 +40,20 @@ class WeatherRepositoryImpl @Inject constructor(
                 weatherResponse.hourly
             )
 
+            val dailyForecast = mapDailyForecast(
+                weatherResponse.daily
+            )
+
             // Формирование итоговой модели погоды
             val weatherInfo = WeatherInfo(
                 cityName = city.name,
                 temperature = weatherResponse.current.temperature,
                 humidity = weatherResponse.current.humidity,
                 windSpeed = weatherResponse.current.windSpeed,
-                hourlyForecast = hourlyForecast
+                hourlyForecast = hourlyForecast,
+                dailyForecast = dailyForecast,
+                pressure = weatherResponse.current.pressure,
+                weatherCode = weatherResponse.current.weatherCode
             )
 
             Result.success(weatherInfo)
@@ -96,6 +105,27 @@ class WeatherRepositoryImpl @Inject constructor(
                 weatherCode = weatherCodes[index],
                 precipitationProbability =
                     precipitationProbabilities[index]
+            )
+        }
+    }
+
+    private fun mapDailyForecast(
+        dailyDto: DailyWeatherDto?
+    ): List<DailyForecast> {
+        if (dailyDto == null) return emptyList()
+
+        val dates = dailyDto.time ?: return emptyList()
+        val minimums = dailyDto.temperatureMin ?: return emptyList()
+        val maximums = dailyDto.temperatureMax ?: return emptyList()
+        val weatherCodes = dailyDto.weatherCode ?: return emptyList()
+        val count = minOf(dates.size, minimums.size, maximums.size, weatherCodes.size, 5)
+
+        return (0 until count).map { index ->
+            DailyForecast(
+                date = dates[index],
+                minTemperature = minimums[index],
+                maxTemperature = maximums[index],
+                weatherCode = weatherCodes[index]
             )
         }
     }

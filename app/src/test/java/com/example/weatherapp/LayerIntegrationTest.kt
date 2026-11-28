@@ -4,6 +4,7 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.weatherapp.data.local.FavoriteCityDao
 import com.example.weatherapp.data.local.FavoriteCityEntity
 import com.example.weatherapp.data.remote.CurrentWeatherDto
+import com.example.weatherapp.data.remote.DailyWeatherDto
 import com.example.weatherapp.data.remote.GeoCityDto
 import com.example.weatherapp.data.remote.GeocodingApi
 import com.example.weatherapp.data.remote.GeocodingResponseDto
@@ -75,6 +76,12 @@ class LayerIntegrationTest {
                     temperature = listOf(18.0, 17.0),
                     weatherCode = listOf(61, 2),
                     precipitationProbability = listOf(75, 20)
+                ),
+                daily = DailyWeatherDto(
+                    time = listOf("2026-11-28", "2026-11-29"),
+                    temperatureMin = listOf(8.0, 7.0),
+                    temperatureMax = listOf(18.0, 16.0),
+                    weatherCode = listOf(2, 61)
                 )
             )
         )
@@ -86,6 +93,7 @@ class LayerIntegrationTest {
         assertEquals(2, hourly.size)
         assertEquals("2026-11-28T18:00", hourly.first().time)
         assertEquals(75, hourly.first().precipitationProbability)
+        assertEquals(2, viewModel.uiState.value?.weatherInfo?.dailyForecast?.size)
     }
 
     @Test
@@ -112,6 +120,8 @@ class LayerIntegrationTest {
                     current: String,
                     hourly: String,
                     forecastHours: Int,
+                    daily: String,
+                    forecastDays: Int,
                     timezone: String
                 ) = response
             },

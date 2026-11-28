@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.weatherapp.domain.model.WeatherInfo
+import com.example.weatherapp.domain.model.weatherDescriptionForCode
 
 @Composable
 fun WeatherSummaryCard(
@@ -42,9 +43,16 @@ fun WeatherSummaryCard(
                 text = "${weather.temperature} °C",
                 style = MaterialTheme.typography.displaySmall
             )
+
+            weather.weatherCode?.let { code ->
+                Text(weatherDescriptionForCode(code))
+            }
             Spacer(modifier = Modifier.height(16.dp))
             Text(text = "Влажность: ${weather.humidity}%")
             Text(text = "Ветер: ${weather.windSpeed} км/ч")
+            weather.pressure?.let { pressure ->
+                Text(text = "Давление: ${pressure.toInt()} гПа")
+            }
             Spacer(modifier = Modifier.height(24.dp))
             if (isFavorite) {
                 Text(

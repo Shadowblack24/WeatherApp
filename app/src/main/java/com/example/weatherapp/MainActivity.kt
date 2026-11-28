@@ -29,6 +29,7 @@ import com.example.weatherapp.presentation.navigation.Screen
 import com.example.weatherapp.presentation.screens.favorites.FavoritesScreen
 import com.example.weatherapp.presentation.screens.home.HomeScreen
 import com.example.weatherapp.presentation.screens.search.SearchScreen
+import com.example.weatherapp.presentation.screens.details.DetailedWeatherScreen
 import com.example.weatherapp.ui.theme.WeatherAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -130,6 +131,11 @@ class MainActivity : ComponentActivity() {
                                         isSelectedCityFavorite = isSelectedCityFavorite,
                                         onOpenSearchClick = {
                                             navController.navigate(Screen.Search.route)
+                                        },
+                                        onOpenDetailsClick = {
+                                            if (!selectedCityName.isNullOrBlank()) {
+                                                navController.navigate(Screen.Details.route)
+                                            }
                                         }
                                     )
                                 }
@@ -158,6 +164,12 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
                                     )
+                                }
+
+                                composable(Screen.Details.route) {
+                                    selectedCityName?.let { cityName ->
+                                        DetailedWeatherScreen(cityName = cityName)
+                                    }
                                 }
                             }
                         }

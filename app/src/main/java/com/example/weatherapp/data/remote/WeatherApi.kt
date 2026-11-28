@@ -15,7 +15,7 @@ interface WeatherApi {
 
         @Query("current")
         current: String =
-            "temperature_2m,relative_humidity_2m,wind_speed_10m",
+            "temperature_2m,relative_humidity_2m,wind_speed_10m,surface_pressure,weather_code",
 
         @Query("hourly")
         hourly: String =
@@ -23,6 +23,12 @@ interface WeatherApi {
 
         @Query("forecast_hours")
         forecastHours: Int = 24,
+
+        @Query("daily")
+        daily: String = "temperature_2m_min,temperature_2m_max,weather_code",
+
+        @Query("forecast_days")
+        forecastDays: Int = 5,
 
         @Query("timezone")
         timezone: String = "auto"
